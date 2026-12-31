@@ -74,7 +74,7 @@ public class SecurityConfig {
   @Bean
   CorsConfigurationSource corsConfigurationSource() {
     CorsConfiguration configuration = new CorsConfiguration();
-    configuration.setAllowedOrigins(List.of("*"));
+    configuration.setAllowedOriginPatterns(List.of("https://*.morgt.ch"));
     configuration.setAllowedMethods(List.of(SecurityConstants.CORS_ALLOWED_METHODS));
     configuration.setAllowedHeaders(List.of(SecurityConstants.CORS_ALLOWED_HEADERS));
 

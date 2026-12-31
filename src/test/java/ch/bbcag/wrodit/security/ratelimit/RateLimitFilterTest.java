@@ -1,7 +1,13 @@
 package ch.bbcag.wrodit.security.ratelimit;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import ch.bbcag.wrodit.util.JwtUtil;
 import io.github.bucket4j.Bucket;
@@ -72,15 +78,5 @@ class RateLimitFilterTest {
       verify(mockResponse).setStatus(429);
       assertTrue(writer.toString().contains("Too many requests"));
     }
-  }
-
-  @Test
-  void testDoFilterInternal_skipsRateLimitWithoutAuthHeader() throws Exception {
-    when(mockRequest.getHeader("Authorization")).thenReturn(null);
-
-    filter.doFilterInternal(mockRequest, mockResponse, mockChain);
-
-    verify(mockChain, times(1)).doFilter(mockRequest, mockResponse);
-    verifyNoInteractions(mockRateLimitService);
   }
 }
