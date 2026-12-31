@@ -1,11 +1,4 @@
-
 package ch.bbcag.wrodit.security.ratelimit;
-
-import java.io.IOException;
-
-import org.springframework.http.HttpMethod;
-import org.springframework.http.MediaType;
-import org.springframework.web.filter.OncePerRequestFilter;
 
 import ch.bbcag.wrodit.security.SecurityConstants;
 import ch.bbcag.wrodit.util.JwtUtil;
@@ -14,6 +7,10 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
+import org.springframework.web.filter.OncePerRequestFilter;
 
 public class RateLimitFilter extends OncePerRequestFilter {
 
@@ -25,9 +22,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
   @Override
   protected void doFilterInternal(
-      HttpServletRequest request,
-      HttpServletResponse response,
-      FilterChain filterChain)
+      HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
       throws ServletException, IOException {
 
     // Skip CORS preflight requests.
@@ -36,8 +31,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
       return;
     }
 
-    String authHeader =
-        request.getHeader(SecurityConstants.AUTHORIZATION_HEADER_NAME);
+    String authHeader = request.getHeader(SecurityConstants.AUTHORIZATION_HEADER_NAME);
 
     Integer userId = null;
 
@@ -54,16 +48,18 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
     if (userId != null) {
       // Authenticated user: limit by user ID.
-      bucket = isReadRequest(request)
-          ? rateLimitService.getReadBucket(userId)
-          : rateLimitService.getWriteBucket(userId);
+      bucket =
+          isReadRequest(request)
+              ? rateLimitService.getReadBucket(userId)
+              : rateLimitService.getWriteBucket(userId);
     } else {
       // Unauthenticated user: limit by IP.
       String ipAddress = getClientIp(request);
 
-      bucket = isReadRequest(request)
-          ? rateLimitService.getReadIpBucket(ipAddress)
-          : rateLimitService.getWriteIpBucket(ipAddress);
+      bucket =
+          isReadRequest(request)
+              ? rateLimitService.getReadIpBucket(ipAddress)
+              : rateLimitService.getWriteIpBucket(ipAddress);
     }
 
     if (bucket.tryConsume(1)) {
@@ -72,8 +68,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
       response.setStatus(429);
       response.setContentType(MediaType.APPLICATION_JSON_VALUE);
       response.setCharacterEncoding("UTF-8");
-      response.getWriter().write(
-          "{\"error\":\"Too many requests. Please try again later.\"}");
+      response.getWriter().write("{\"error\":\"Too many requests. Please try again later.\"}");
     }
   }
 
